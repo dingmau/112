@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b1020">
+  <title>霓虹俄罗斯方块 · Neon Tetris</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow-bg"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">◼</div>
+        <div>
+          <h1>霓虹俄罗斯方块</h1>
+          <p>NEON TETRIS · 经典永不落幕</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="pauseBtn" class="btn btn-ghost" type="button" aria-label="暂停游戏">⏸ 暂停</button>
+        <button id="restartBtn" class="btn btn-ghost" type="button" aria-label="重新开始">↺ 重开</button>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <!-- 左侧数据面板 -->
+      <section class="panel stats-panel" aria-label="游戏数据">
+        <div class="stat">
+          <span class="stat-label">分数 SCORE</span>
+          <strong id="score" class="stat-value">0</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-label">最高 BEST</span>
+          <strong id="best" class="stat-value small">0</strong>
+        </div>
+        <div class="stat-row">
+          <div class="stat">
+            <span class="stat-label">消行 LINES</span>
+            <strong id="lines" class="stat-value small">0</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">等级 LEVEL</span>
+            <strong id="level" class="stat-value small">1</strong>
+          </div>
+        </div>
+        <div class="speed-wrap">
+          <span class="stat-label">下落速度</span>
+          <div class="speed-bar"><div id="speedFill"></div></div>
+        </div>
+      </section>
+
+      <!-- 中央棋盘 -->
+      <section class="board-area">
+        <div class="board-frame">
+          <canvas id="board" width="300" height="600" aria-label="游戏棋盘"></canvas>
+          <div id="scorePop" class="score-pop" aria-live="polite"></div>
+
+          <div id="startOverlay" class="overlay">
+            <div class="overlay-card">
+              <div class="overlay-icon">▶</div>
+              <h2>准备好挑战了吗？</h2>
+              <p>方向键控制 · 空格瞬间落地</p>
+              <button id="startBtn" class="btn btn-primary" type="button">开始游戏</button>
+            </div>
+          </div>
+
+          <div id="pauseOverlay" class="overlay hidden">
+            <div class="overlay-card">
+              <div class="overlay-icon">⏸</div>
+              <h2>游戏已暂停</h2>
+              <p>按 P 或点击按钮继续</p>
+              <button id="resumeBtn" class="btn btn-primary" type="button">继续游戏</button>
+            </div>
+          </div>
+
+          <div id="overOverlay" class="overlay hidden">
+            <div class="overlay-card">
+              <div class="overlay-icon">💀</div>
+              <h2>游戏结束</h2>
+              <p>本局得分 <strong id="finalScore">0</strong></p>
+              <button id="againBtn" class="btn btn-primary" type="button">再来一局</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧预览与说明 -->
+      <aside class="side-stack">
+        <section class="panel preview-panel">
+          <div class="preview-block">
+            <span class="stat-label">下一个 NEXT</span>
+            <canvas id="next" width="96" height="96" aria-label="下一个方块"></canvas>
+          </div>
+          <div class="preview-block">
+            <span class="stat-label">暂存 HOLD <em>(C)</em></span>
+            <canvas id="hold" width="96" height="96" aria-label="暂存方块"></canvas>
+          </div>
+        </section>
+
+        <section class="panel keys-panel">
+          <h2 class="panel-title">⌨️ 键盘操作</h2>
+          <ul class="key-list">
+            <li><span><kbd>←</kbd> <kbd>→</kbd></span> 左右移动</li>
+            <li><span><kbd>↓</kbd></span> 加速下落</li>
+            <li><span><kbd>↑</kbd> / <kbd>X</kbd></span> 顺时针旋转</li>
+            <li><span><kbd>Z</kbd></span> 逆时针旋转</li>
+            <li><span><kbd class="wide">Space</kbd></span> 瞬间落地</li>
+            <li><span><kbd>C</kbd></span> 暂存方块</li>
+            <li><span><kbd>P</kbd> / <kbd>Esc</kbd></span> 暂停 / 继续</li>
+            <li><span><kbd>R</kbd></span> 重新开始</li>
+          </ul>
+          <div class="scoring-note">
+            消行得分：1行 100 · 2行 300 · 3行 500 · 4行 800（×等级）<br>
+            每消 10 行升一级，下落更快！
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- 手机触屏控制 -->
+    <section class="touch-controls" aria-label="触屏操作">
+      <div class="touch-group">
+        <button class="tbtn" data-action="left" aria-label="左移">◀</button>
+        <button class="tbtn" data-action="right" aria-label="右移">▶</button>
+        <button class="tbtn" data-action="down" aria-label="加速下落">▼</button>
+      </div>
+      <div class="touch-group">
+        <button class="tbtn" data-action="rotate" aria-label="旋转">⟳</button>
+        <button class="tbtn" data-action="hold" aria-label="暂存">H</button>
+        <button class="tbtn tbtn-accent" data-action="drop" aria-label="瞬间落地">⤓</button>
+      </div>
+    </section>
+
+    <footer>用 ♥ 与 Canvas 制作 · 零依赖 · 离线也能玩</footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
